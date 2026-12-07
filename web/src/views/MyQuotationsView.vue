@@ -59,9 +59,16 @@
               </a>
               <button
                 @click="openInSimulator(q)"
-                class="px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
+                class="px-3 py-1.5 text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-lg cursor-pointer"
               >
                 Buka di Simulator
+              </button>
+              <button
+                v-if="q.status === 'aktif'"
+                @click="selectedQuote = q"
+                class="px-3 py-1.5 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg cursor-pointer"
+              >
+                Pesan Sekarang
               </button>
             </div>
           </div>
@@ -69,6 +76,7 @@
       </div>
     </main>
     <AuthModal />
+    <OrderModal :quotation="selectedQuote" @close="selectedQuote = null" />
   </div>
 </template>
 
@@ -78,12 +86,14 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useSimulatorStore } from '../stores/simulator'
 import AuthModal from '../components/AuthModal.vue'
+import OrderModal from '../components/OrderModal.vue'
 
 const auth = useAuthStore()
 const sim = useSimulatorStore()
 const router = useRouter()
 const items = ref([])
 const loading = ref(true)
+const selectedQuote = ref(null)
 
 async function load() {
   loading.value = true

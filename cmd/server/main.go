@@ -13,6 +13,7 @@ import (
 	"github.com/galuhp/simulasi-dus-3d/internal/config"
 	"github.com/galuhp/simulasi-dus-3d/internal/db"
 	"github.com/galuhp/simulasi-dus-3d/internal/handler"
+	"github.com/galuhp/simulasi-dus-3d/internal/payment"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	_ "github.com/go-sql-driver/mysql"
@@ -44,6 +45,12 @@ func main() {
 
 	authSvc := auth.NewService(sqlDB, cfg.GoogleClientID, cfg.GoogleClientSecret, cfg.AppBaseURL)
 	loginLimiter := auth.NewRateLimiter(15, 1*time.Minute)
+	uploadLimiter := auth.NewRateLimiter(20, 1*time.Minute)
+
+	uploadDir := os.Getenv("UPLOAD_DIR")
+	if uploadDir == "" {
+		uploadDir = "/data/uploads"
+	}
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
@@ -52,6 +59,11 @@ func main() {
 
 	catH := &handler.CatalogHandler{DB: sqlDB}
 	quoteH := &handler.QuotationHandler{DB: sqlDB}
+	orderH := &handler.OrderHandler{
+		DB:        sqlDB,
+		UploadDir: uploadDir,
+		Payment:   &payment.ManualTransferProvider{},
+	}
 
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", catH.Health)
@@ -69,6 +81,12 @@ func main() {
 			r.Post("/quotations", quoteH.Create)
 			r.Get("/quotations", quoteH.List)
 			r.Get("/quotations/{id}/pdf", quoteH.DownloadPDF)
+
+			r.Post("/orders", orderH.Create)
+			r.Get("/orders", orderH.List)
+			r.With(uploadLimiter.Middleware).Post("/orders/{id}/design", orderH.UploadDesign)
+			r.With(uploadLimiter.Middleware).Post("/orders/{id}/payment-proof", orderH.UploadPaymentProof)
+			r.Get("/orders/{id}/dieline-template", orderH.DownloadDielineTemplate)
 		})
 	})
 

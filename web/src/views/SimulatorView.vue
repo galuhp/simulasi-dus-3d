@@ -13,6 +13,9 @@
           <router-link to="/penawaran" class="text-xs sm:text-sm font-medium text-slate-700 hover:text-blue-600">
             Penawaran Saya
           </router-link>
+          <router-link to="/pesanan" class="text-xs sm:text-sm font-medium text-slate-700 hover:text-blue-600">
+            Pesanan Saya
+          </router-link>
           <button
             v-if="auth.user"
             @click="auth.logout()"
