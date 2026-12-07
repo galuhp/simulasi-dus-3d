@@ -1,0 +1,28 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-simulasi_dus}
+      MARIADB_USER: ${DB_USER:-app}
+      MARIADB_PASSWORD: ${DB_PASS:-app}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:-rootpass}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PORT: ${PORT:-8080}
+      DB_DSN: ${DB_USER:-app}:${DB_PASS:-app}@tcp(db:3306)/${DB_NAME:-simulasi_dus}?parseTime=true&multiStatements=true
+      STATIC_DIR: /app/web/dist
+    ports:
+      - "${PORT:-8080}:8080"
+
+volumes:
+  mariadb_data:

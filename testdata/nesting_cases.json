@@ -1,0 +1,38 @@
+[
+  {
+    "name": "small_box_on_79x54.5",
+    "input": {
+      "dieline_w": 20.0,
+      "dieline_h": 15.0,
+      "plano_w": 79.0,
+      "plano_h": 54.5,
+      "gripper_cm": 1.5,
+      "kerf_cm": 0.4
+    },
+    "expected": {
+      "up": 10,
+      "cols": 5,
+      "rows": 2,
+      "rotated": true,
+      "efficiency_pct": 69.68
+    }
+  },
+  {
+    "name": "rotated_better_on_109x79",
+    "input": {
+      "dieline_w": 30.0,
+      "dieline_h": 18.0,
+      "plano_w": 109.0,
+      "plano_h": 79.0,
+      "gripper_cm": 1.5,
+      "kerf_cm": 0.4
+    },
+    "expected": {
+      "up": 12,
+      "cols": 3,
+      "rows": 4,
+      "rotated": false,
+      "efficiency_pct": 75.25
+    }
+  }
+]

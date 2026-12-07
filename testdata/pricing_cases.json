@@ -1,0 +1,48 @@
+[
+  {
+    "name": "qty_1000_ivory300_4_0_doff",
+    "input": {
+      "qty": 1000,
+      "up": 9,
+      "waste_pct": 0.05,
+      "margin_pct": 0.30,
+      "price_per_sheet": 3200,
+      "print_setup_cost": 350000,
+      "print_rate_per_sheet": 950,
+      "finishing_unit_type": "per_sheet",
+      "finishing_rate": 1200,
+      "die_cut_base_cost": 350000,
+      "die_cut_rate_per_sheet": 150,
+      "needs_glue": true,
+      "glue_fold_rate_per_pcs": 120
+    },
+    "expected": {
+      "sheets_needed": 118,
+      "total_price": 1909700,
+      "price_per_pcs": 1910
+    }
+  },
+  {
+    "name": "qty_5000_no_glue_mailer",
+    "input": {
+      "qty": 5000,
+      "up": 4,
+      "waste_pct": 0.05,
+      "margin_pct": 0.30,
+      "price_per_sheet": 6200,
+      "print_setup_cost": 150000,
+      "print_rate_per_sheet": 450,
+      "finishing_unit_type": "per_sheet",
+      "finishing_rate": 0,
+      "die_cut_base_cost": 350000,
+      "die_cut_rate_per_sheet": 150,
+      "needs_glue": false,
+      "glue_fold_rate_per_pcs": 120
+    },
+    "expected": {
+      "sheets_needed": 1313,
+      "total_price": 12256920,
+      "price_per_pcs": 2451
+    }
+  }
+]
