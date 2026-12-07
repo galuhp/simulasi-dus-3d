@@ -22,7 +22,12 @@
               <span class="text-sm font-bold text-slate-900">{{ o.order_number }}</span>
               <span class="ml-2 text-xs text-slate-500">dari {{ o.quote_number }}</span>
             </div>
-            <Badge :variant="statusVariant(o.status)">{{ statusLabel(o.status) }}</Badge>
+            <div class="flex items-center gap-2">
+              <Badge :variant="statusVariant(o.status)">{{ statusLabel(o.status) }}</Badge>
+              <button @click="reorder(o)" class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer">
+                Pesan Ulang
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-lg">
@@ -78,12 +83,29 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useSimulatorStore } from '../stores/simulator'
 import Card from '../components/ui/Card.vue'
 import Badge from '../components/ui/Badge.vue'
 
+const router = useRouter()
+const sim = useSimulatorStore()
 const orders = ref([])
 const loading = ref(true)
 const uploadMsg = ref({})
+
+function reorder(o) {
+  sim.modelCode = o.spec.model_code
+  sim.p = o.spec.p
+  sim.l = o.spec.l
+  sim.t = o.spec.t
+  sim.qty = o.qty
+  sim.materialId = o.spec.material_id
+  sim.planoId = o.spec.plano_id
+  sim.printRateId = o.spec.print_rate_id
+  sim.finishingId = o.spec.finishing_id
+  router.push('/')
+}
 
 async function load() {
   loading.value = true

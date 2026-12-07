@@ -27,6 +27,10 @@
           </tbody>
         </table>
       </div>
+      <p v-if="store.tierPrices.length" class="mt-2 text-xs text-slate-500">
+        Estimasi berat ({{ formatNum(store.qty) }} pcs): <strong class="text-slate-700">~{{ estimatedWeightKg }} kg</strong>
+        ({{ estimatedWeightPerPcs }} g/pcs)
+      </p>
       <p v-else class="text-sm text-amber-600">
         Ukuran dus melebihi kapasitas plano yang dipilih. Silakan pilih plano lebih besar atau perkecil ukuran.
       </p>
@@ -55,8 +59,20 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { useSimulatorStore } from '../stores/simulator'
 const store = useSimulatorStore()
+
+const estimatedWeightPerPcs = computed(() => {
+  const dl = store.dieline
+  const mat = store.selectedMaterial
+  if (!dl || !mat) return 0
+  return Number((((dl.ukuranTotal.w * dl.ukuranTotal.h) / 10000) * mat.gramasi).toFixed(1))
+})
+
+const estimatedWeightKg = computed(() => {
+  return Number(((estimatedWeightPerPcs.value * store.qty) / 1000).toFixed(2))
+})
 
 const formatRp = (val) =>
   new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0)

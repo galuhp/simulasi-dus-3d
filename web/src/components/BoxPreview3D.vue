@@ -24,7 +24,9 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 const props = defineProps({
   dieline: { type: Object, default: null },
   foldPct: { type: Number, default: 85 },
-  materialCode: { type: String, default: 'ivory_300' }
+  materialCode: { type: String, default: 'ivory_300' },
+  artworkUrl: { type: String, default: '' },
+  artworkFace: { type: String, default: 'DEPAN' }
 })
 
 defineEmits(['update:foldPct'])
@@ -34,7 +36,7 @@ let scene, camera, renderer, controls, rootGroup, animId
 let hingeNodes = []
 let rebuildTimer = null
 
-function createLabelTexture(text, bgColor) {
+function createLabelTexture(text, bgColor, artworkImg) {
   const canvas = document.createElement('canvas')
   canvas.width = 256
   canvas.height = 256
@@ -44,7 +46,9 @@ function createLabelTexture(text, bgColor) {
   ctx.strokeStyle = 'rgba(255,255,255,0.35)'
   ctx.lineWidth = 6
   ctx.strokeRect(8, 8, 240, 240)
-  if (text) {
+  if (artworkImg) {
+    ctx.drawImage(artworkImg, 24, 24, 208, 208)
+  } else if (text) {
     ctx.fillStyle = '#ffffff'
     ctx.font = 'bold 34px sans-serif'
     ctx.textAlign = 'center'
@@ -92,8 +96,18 @@ function buildBox() {
     const cy = (minY + maxY) / 2
 
     const geom = new THREE.PlaneGeometry(w, h)
+    const tex = createLabelTexture(p.label, outerHex, null)
+    if (props.artworkUrl && p.label === props.artworkFace) {
+      const img = new Image()
+      img.onload = () => {
+        const artTex = createLabelTexture(p.label, outerHex, img)
+        outerMesh.material.map = artTex
+        outerMesh.material.needsUpdate = true
+      }
+      img.src = props.artworkUrl
+    }
     const outerMat = new THREE.MeshStandardMaterial({
-      map: createLabelTexture(p.label, outerHex),
+      map: tex,
       roughness: 0.55,
       side: THREE.FrontSide
     })
@@ -194,7 +208,7 @@ function initThree() {
 }
 
 watch(
-  () => [props.dieline, props.materialCode],
+  () => [props.dieline, props.materialCode, props.artworkUrl, props.artworkFace],
   () => {
     clearTimeout(rebuildTimer)
     rebuildTimer = setTimeout(() => {

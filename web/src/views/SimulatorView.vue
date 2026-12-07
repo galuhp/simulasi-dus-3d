@@ -47,8 +47,23 @@
           <BoxPreview3D
             :dieline="store.dieline"
             :material-code="store.selectedMaterial?.code"
+            :artwork-url="artworkUrl"
+            :artwork-face="artworkFace"
             v-model:foldPct="store.foldPct"
           />
+          <Card class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-slate-700">Preview Artwork 3D:</span>
+              <select v-model="artworkFace" class="rounded border border-slate-300 px-2 py-1 text-xs">
+                <option value="DEPAN">Sisi DEPAN</option>
+                <option value="TUTUP">Sisi TUTUP</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="file" accept="image/png,image/jpeg" @change="onArtworkChange" class="text-xs text-slate-500 max-w-44" />
+              <button v-if="artworkUrl" @click="artworkUrl = ''" class="text-red-600 hover:underline cursor-pointer">Hapus</button>
+            </div>
+          </Card>
           <PlanoMap2D
             :plano="store.selectedPlano"
             :nesting="store.nesting"
@@ -101,6 +116,13 @@ const auth = useAuthStore()
 const saving = ref(false)
 const saveMsg = ref('')
 const saveErr = ref('')
+const artworkUrl = ref('')
+const artworkFace = ref('DEPAN')
+
+function onArtworkChange(e) {
+  const f = e.target.files?.[0]
+  if (f) artworkUrl.value = URL.createObjectURL(f)
+}
 
 async function saveQuotation() {
   saving.value = true
