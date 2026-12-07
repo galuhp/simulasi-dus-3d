@@ -64,6 +64,7 @@ func main() {
 		UploadDir: uploadDir,
 		Payment:   &payment.ManualTransferProvider{},
 	}
+	adminH := &handler.AdminHandler{DB: sqlDB, UploadDir: uploadDir}
 
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", catH.Health)
@@ -87,6 +88,18 @@ func main() {
 			r.With(uploadLimiter.Middleware).Post("/orders/{id}/design", orderH.UploadDesign)
 			r.With(uploadLimiter.Middleware).Post("/orders/{id}/payment-proof", orderH.UploadPaymentProof)
 			r.Get("/orders/{id}/dieline-template", orderH.DownloadDielineTemplate)
+		})
+
+		r.Route("/admin", func(r chi.Router) {
+			r.Use(auth.RequireAdmin)
+			r.Get("/orders", adminH.ListOrders)
+			r.Patch("/orders/{id}/status", adminH.UpdateOrderStatus)
+			r.Get("/uploads/{filename}", adminH.ServeUpload)
+			r.Get("/customers", adminH.ListCustomers)
+			r.Get("/master/{resource}", adminH.MasterList)
+			r.Post("/master/{resource}", adminH.MasterSave)
+			r.Put("/master/{resource}/{id}", adminH.MasterSave)
+			r.Delete("/master/{resource}/{id}", adminH.MasterDelete)
 		})
 	})
 
