@@ -59,20 +59,21 @@
           <SpecForm />
           <PriceTiers />
 
-          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
-            <button
+          <Card class="p-4 space-y-2">
+            <Button
               @click="handleSaveQuotation"
               :disabled="saving || Object.keys(store.dimensionErrors).length > 0 || !store.tierPrices.length"
-              class="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold py-3 rounded-xl text-sm cursor-pointer transition"
+              size="lg"
+              class="w-full"
             >
               {{ saving ? 'Menyimpan Penawaran...' : 'Simpan Penawaran' }}
-            </button>
+            </Button>
             <p v-if="saveMsg" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg">
               {{ saveMsg }}
               <router-link to="/penawaran" class="font-bold underline ml-1">Lihat Penawaran Saya &rarr;</router-link>
             </p>
             <p v-if="saveErr" class="text-xs text-red-600">{{ saveErr }}</p>
-          </div>
+          </Card>
         </div>
       </div>
     </main>
@@ -89,6 +90,8 @@ import PlanoMap2D from '../components/PlanoMap2D.vue'
 import SpecForm from '../components/SpecForm.vue'
 import PriceTiers from '../components/PriceTiers.vue'
 import AuthModal from '../components/AuthModal.vue'
+import Button from '../components/ui/Button.vue'
+import Card from '../components/ui/Card.vue'
 
 const store = useSimulatorStore()
 const auth = useAuthStore()
