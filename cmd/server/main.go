@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/galuhp/simulasi-dus-3d/internal/auth"
 	"github.com/galuhp/simulasi-dus-3d/internal/config"
 	"github.com/galuhp/simulasi-dus-3d/internal/db"
 	"github.com/galuhp/simulasi-dus-3d/internal/handler"
@@ -41,14 +42,34 @@ func main() {
 		log.Fatalf("migrasi gagal: %v", err)
 	}
 
+	authSvc := auth.NewService(sqlDB, cfg.GoogleClientID, cfg.GoogleClientSecret, cfg.AppBaseURL)
+	loginLimiter := auth.NewRateLimiter(15, 1*time.Minute)
+
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
+	r.Use(authSvc.Middleware)
 
 	catH := &handler.CatalogHandler{DB: sqlDB}
+	quoteH := &handler.QuotationHandler{DB: sqlDB}
+
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", catH.Health)
 		r.Get("/catalog", catH.GetCatalog)
+
+		r.Get("/auth/me", authSvc.HandleMe)
+		r.With(loginLimiter.Middleware).Post("/auth/register", authSvc.HandleRegister)
+		r.With(loginLimiter.Middleware).Post("/auth/login", authSvc.HandleLogin)
+		r.Post("/auth/logout", authSvc.HandleLogout)
+		r.Get("/auth/google/login", authSvc.HandleGoogleLogin)
+		r.Get("/auth/google/callback", authSvc.HandleGoogleCallback)
+
+		r.Group(func(r chi.Router) {
+			r.Use(auth.RequireAuth)
+			r.Post("/quotations", quoteH.Create)
+			r.Get("/quotations", quoteH.List)
+			r.Get("/quotations/{id}/pdf", quoteH.DownloadPDF)
+		})
 	})
 
 	// Serve Vue SPA static files

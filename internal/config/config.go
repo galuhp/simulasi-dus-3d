@@ -3,9 +3,12 @@ package config
 import "os"
 
 type Config struct {
-	Port      string
-	DBDSN     string
-	StaticDir string
+	Port               string
+	DBDSN              string
+	StaticDir          string
+	GoogleClientID     string
+	GoogleClientSecret string
+	AppBaseURL         string
 }
 
 func Load() Config {
@@ -21,9 +24,16 @@ func Load() Config {
 	if staticDir == "" {
 		staticDir = "./web/dist"
 	}
+	baseURL := os.Getenv("APP_BASE_URL")
+	if baseURL == "" {
+		baseURL = "http://localhost:" + port
+	}
 	return Config{
-		Port:      port,
-		DBDSN:     dsn,
-		StaticDir: staticDir,
+		Port:               port,
+		DBDSN:              dsn,
+		StaticDir:          staticDir,
+		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
+		AppBaseURL:         baseURL,
 	}
 }

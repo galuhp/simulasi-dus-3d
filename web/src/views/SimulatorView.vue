@@ -9,7 +9,25 @@
             <p class="text-[11px] text-slate-500">Kalkulator Harga Kemasan Custom</p>
           </div>
         </div>
-        <div class="text-xs text-slate-500 hidden sm:block">Fase 1 • Simulasi Publik</div>
+        <div class="flex items-center gap-3">
+          <router-link to="/penawaran" class="text-xs sm:text-sm font-medium text-slate-700 hover:text-blue-600">
+            Penawaran Saya
+          </router-link>
+          <button
+            v-if="auth.user"
+            @click="auth.logout()"
+            class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer"
+          >
+            Keluar ({{ auth.user.name }})
+          </button>
+          <button
+            v-else
+            @click="auth.showAuthModal = true"
+            class="text-xs font-semibold text-blue-600 hover:underline cursor-pointer"
+          >
+            Masuk
+          </button>
+        </div>
       </div>
     </header>
 
@@ -40,22 +58,85 @@
         <div class="lg:col-span-5 space-y-5">
           <SpecForm />
           <PriceTiers />
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+            <button
+              @click="handleSaveQuotation"
+              :disabled="saving || Object.keys(store.dimensionErrors).length > 0 || !store.tierPrices.length"
+              class="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold py-3 rounded-xl text-sm cursor-pointer transition"
+            >
+              {{ saving ? 'Menyimpan Penawaran...' : 'Simpan Penawaran' }}
+            </button>
+            <p v-if="saveMsg" class="text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg">
+              {{ saveMsg }}
+              <router-link to="/penawaran" class="font-bold underline ml-1">Lihat Penawaran Saya &rarr;</router-link>
+            </p>
+            <p v-if="saveErr" class="text-xs text-red-600">{{ saveErr }}</p>
+          </div>
         </div>
       </div>
     </main>
+    <AuthModal />
   </div>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useSimulatorStore } from '../stores/simulator'
+import { useAuthStore } from '../stores/auth'
 import BoxPreview3D from '../components/BoxPreview3D.vue'
 import PlanoMap2D from '../components/PlanoMap2D.vue'
 import SpecForm from '../components/SpecForm.vue'
 import PriceTiers from '../components/PriceTiers.vue'
+import AuthModal from '../components/AuthModal.vue'
 
 const store = useSimulatorStore()
+const auth = useAuthStore()
+const saving = ref(false)
+const saveMsg = ref('')
+const saveErr = ref('')
+
+async function saveQuotation() {
+  saving.value = true
+  saveMsg.value = ''
+  saveErr.value = ''
+  try {
+    const res = await fetch('/api/quotations', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model_code: store.modelCode,
+        p: store.p,
+        l: store.l,
+        t: store.t,
+        qty: store.qty,
+        material_id: store.materialId,
+        plano_id: store.planoId,
+        print_rate_id: store.printRateId,
+        finishing_id: store.finishingId
+      })
+    })
+    if (!res.ok) throw new Error(await res.text())
+    const data = await res.json()
+    saveMsg.value = `Penawaran ${data.quote_number} berhasil disimpan!`
+  } catch (e) {
+    saveErr.value = e.message || 'Gagal menyimpan penawaran'
+  } finally {
+    saving.value = false
+  }
+}
+
+function handleSaveQuotation() {
+  if (!auth.user) {
+    auth.pendingAction = saveQuotation
+    auth.showAuthModal = true
+    return
+  }
+  saveQuotation()
+}
+
 onMounted(() => {
-  store.fetchCatalog()
+  if (!store.catalog) store.fetchCatalog()
+  if (!auth.checked) auth.fetchMe()
 })
 </script>
