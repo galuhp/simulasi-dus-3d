@@ -37,3 +37,16 @@ func (m *ManualTransferProvider) CreatePayment(_ context.Context, req PaymentReq
 		Amount:       req.Amount,
 	}, nil
 }
+
+type MidtransProvider struct {
+	ServerKey string
+}
+
+func (m *MidtransProvider) CreatePayment(_ context.Context, req PaymentRequest) (*PaymentInstruction, error) {
+	return &PaymentInstruction{
+		ProviderName: "Midtrans Payment Gateway",
+		AccountInfo:  "VA / QRIS Otomatis (" + req.OrderNumber + ")",
+		Reference:    req.OrderNumber,
+		Amount:       req.Amount,
+	}, nil
+}
